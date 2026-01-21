@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="ro">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Quizescu — Selectează Subtest</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+    <style>
+        :root {
+            --clr-bg: #f0f4f8;
+            --clr-card-bg: rgba(255, 255, 255, 0.6);
+            --clr-accent: #4e89ff;
+            --clr-accent-hover: #3367d6;
+            --clr-success: #34a853;
+            --clr-error: #d93025;
+            --clr-text: #1e213a;
+            --radius: 12px;
+            --transition: 0.3s ease;
+            --font: 'Roboto', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: var(--font);
+            background: var(--clr-bg);
+            color: var(--clr-text);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        header {
+            width: 100%;
+            max-width: 800px;
+            padding: 1rem;
+            text-align: center;
+            background: linear-gradient(90deg, var(--clr-accent), #8f78ff);
+            color: #fff;
+            border-bottom-left-radius: var(--radius);
+            border-bottom-right-radius: var(--radius);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.8rem;
+        }
+
+        /* INDICATOR PAS */
+        #floating-step {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(66, 133, 244, 0.9);
+            color: #fff;
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius);
+            font-weight: 500;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        /* SELECȚIE SUBTESTE */
+        #selection {
+            width: 100%;
+            max-width: 800px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+
+        .subtest-card {
+            background: #fff;
+            border-radius: var(--radius);
+            padding: 1rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .subtest-card p {
+            margin: 0;
+        }
+
+        /* QUIZ */
+        #quiz {
+            width: 100%;
+            max-width: 800px;
+            padding: 0 1rem;
+            margin-top: 1rem;
+        }
+
+        .question-container {
+            background: var(--clr-card-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.05);
+        }
+
+        .question-title {
+            font-size: 1.25rem;
+            font-weight: 500;
+            margin-bottom: 1rem;
+        }
+
+        .answers-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 8px;
+            margin-bottom: 1rem;
+        }
+
+        .answers-table td.answer {
+            padding: 14px 18px;
+            border: 2px solid #ddd;
+            border-radius: var(--radius);
+            background: #fff;
+            cursor: pointer;
+            transition: background var(--transition), border-color var(--transition), transform 0.2s;
+            user-select: none;
+        }
+
+        .answers-table td.answer:hover {
+            background: #fafafa;
+            border-color: #ccc;
+            transform: translateY(-2px);
+        }
+
+        .answers-table td.answer.selected {
+            background: #e8f0fe;
+            border-color: var(--clr-accent);
+        }
+
+        .answers-table td.answer.correct {
+            background: #e0f7e9;
+            border-color: var(--clr-success);
+        }
+
+        .answers-table td.answer.incorrect {
+            background: #ffeaea;
+            border-color: var(--clr-error);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.5rem;
+        }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background var(--transition), box-shadow 0.2s;
+        }
+
+        .btn-check {
+            background: var(--clr-accent);
+            color: #fff;
+        }
+
+        .btn-check:disabled {
+            background: #a0c3ff;
+            cursor: not-allowed;
+        }
+
+        .btn-check:hover:enabled {
+            background: var(--clr-accent-hover);
+            box-shadow: 0 4px 12px rgba(66, 133, 244, 0.3);
+        }
+
+        .btn-reset {
+            background: #fff;
+            color: #666;
+            border: 2px solid #ddd;
+        }
+
+        .btn-reset:hover {
+            background: #f7f7f7;
+        }
+
+        .btn-finish {
+            background: var(--clr-success);
+            color: #fff;
+            margin-top: 1rem;
+        }
+
+        .btn-finish:hover {
+            background: #2c8c47;
+        }
+
+        #navigation {
+            width: 100%;
+            max-width: 800px;
+            padding: 0 1rem;
+            margin-bottom: 2rem;
+        }
+
+        #finish-container {
+            width: 100%;
+            max-width: 800px;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        #finish-container ul {
+            list-style: none;
+            padding: 0;
+            margin: 1rem 0;
+            text-align: left;
+            display: inline-block;
+        }
+
+        #finish-container li {
+            margin: 0.3rem 0;
+        }
+
+        #finish-container p {
+            font-weight: 500;
+            margin-top: 1rem;
+        }
+
+        /* RĂSPUNS DESCHIS STYLES */
+        .open-ended-container {
+            width: 100%;
+            max-width: 800px;
+            padding: 0 1rem;
+            margin-top: 1rem;
+        }
+
+        .open-question-card {
+            background: var(--clr-card-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.05);
+        }
+
+        .open-question-title {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--clr-accent);
+        }
+
+        .open-question-text {
+            font-size: 1.05rem;
+            font-weight: 500;
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+
+        .open-answer-box {
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            border-left: 4px solid var(--clr-success);
+            border-radius: 8px;
+            padding: 1rem 1.25rem;
+            margin-top: 0.75rem;
+        }
+
+        .open-answer-label {
+            font-weight: 600;
+            color: var(--clr-success);
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .open-answer-text {
+            line-height: 1.7;
+            white-space: pre-wrap;
+        }
+
+        .back-to-menu-btn {
+            display: block;
+            margin: 2rem auto;
+            padding: 0.8rem 2rem;
+            background: var(--clr-accent);
+            color: #fff;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background var(--transition);
+        }
+
+        .back-to-menu-btn:hover {
+            background: var(--clr-accent-hover);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="floating-step">Selectează un subtest</div>
+    <header>
+        <h1>🎯 Quizescu</h1>
+    </header>
+
+    <!-- selecție subteste -->
+    <div id="selection"></div>
+
+    <!-- quiz -->
+    <main id="quiz" style="display:none;"></main>
+    <div id="navigation" class="controls" style="display:none;"></div>
+    <div id="finish-container"></div>
+
+    <!-- Răspuns deschis container -->
+    <div id="open-ended-container" class="open-ended-container" style="display:none;"></div>
+
+    <script>
+        // === ÎNLOCUIEȘTE ÎN CODUL TĂU ===
+        const questions = [
+            // Pagina 1 (Q1–Q5)
+            {
+                question: "În modelul de integrare de tip Hub-and-Spoke cu adaptori complecși, mesajele circulă prin broker-ul central:",
+                answers: [
+                    "Într-un format canonic",
+                    "În formatul aplicației sursă",
+                    "Într-un format intermediar dependent de aplicația sursă și de cea destinație",
+                    "În formatul aplicației destinație"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "Standardul WS-Addressing utilizează următorul mecanism de integrare:",
+                answers: [
+                    "Identificatorul de corelație",
+                    "Subscripția durabilă",
+                    "Filtrul de mesaje",
+                    "Agregatorul de mesaje"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "În cadrul arhitecturilor de integrare de tip Hub-and-Spoke cu adaptori simpli, transformarea mesajelor este realizată de către:",
+                answers: [
+                    "Componenta de integrare a broker-ului central",
+                    "Adaptorii locali ai aplicației sursă",
+                    "Componenta de rutare a broker-ului central",
+                    "Adaptorii locali ai aplicației destinație"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "Tehnologia ORM utilizează următorul tip de punct de acces:",
+                answers: [
+                    "Consumator orientat pe evenimente",
+                    "Consumator prin interogare periodică",
+                    "Consumator selectiv",
+                    "Asociator de structură"
+                ],
+                correctIndex: 3
+            },
+            {
+                question: "Arhitectura de integrare cel mai puțin invazivă este de tipul:",
+                answers: [
+                    "Hub-and-Spoke cu adaptori complecși",
+                    "Hub-and-Spoke cu adaptori simpli",
+                    "Punct-la-punct parțial interconectată",
+                    "Punct-la-punct complet interconectată"
+                ],
+                correctIndex: 1
+            },
+
+            // Pagina 2 (Q6–Q9)
+            {
+                question: "Dacă dorim să implementăm o soluție de integrare generală cu costuri de implementare cât mai reduse, dar cu flexibilitate ridicată, care să poată evolua ușor, se recomandă să ne bazăm pe:",
+                answers: [
+                    "Reimplementarea de tip monolit a nivelului de acces la aplicațiile de integrat",
+                    "Interfețe de programare între aplicațiile de integrat",
+                    "Broker de integrare care să comunice cu aplicațiile de integrat",
+                    "Produs software de tip magistrală de servicii configurat pentru aplicațiile de integrat"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "Standardul WS-ReliableMessaging utilizează următorul mecanism de integrare:",
+                answers: [
+                    "Agregatorul de mesaje",
+                    "Identificatorul de corelație",
+                    "Subscripția durabilă",
+                    "Filtrul de mesaje"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "Pentru a putea deserializa obiecte cu ajutorul unei componente generice, clasa respectivă trebuie să aibă:",
+                answers: [
+                    "Constructor fără argumente",
+                    "Constructor public",
+                    "Constructor",
+                    "Constructor public fără argumente"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "Transformarea unui consumator în client tranzacțional se realizează utilizând un interceptor AOP de tipul:",
+                answers: [
+                    "After",
+                    "Throwing",
+                    "Before",
+                    "Around"
+                ],
+                correctIndex: 3
+            },
+
+            // Pagina 3 (Q10–Q13)
+            {
+                question: "Poarta de mesaje se utilizează în combinație cu un:",
+                answers: [
+                    "Consumator selectiv",
+                    "Consumator idempotent",
+                    "Consumator prin interogare periodică",
+                    "Consumator concurent"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "În arhitecturile de integrare orientate pe servicii, transparența localizării este asigurată cu ajutorul unei componente de tipul:",
+                answers: [
+                    "Registru de servicii",
+                    "Stub",
+                    "Convertor de protocol",
+                    "Skeleton"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "Întârzierea procesării:",
+                answers: [
+                    "Poate fi utilizată pentru refacerea ordinii în care au fost trimise mesajele",
+                    "Poate fi utilizată ca mecanism de eșantionare a mesajelor",
+                    "Garantează un număr maxim de mesaje care pot fi procesate într-un interval de timp",
+                    "Blochează avansul unui mesaj în rută pentru un interval de timp"
+                ],
+                correctIndex: 3
+            },
+            {
+                question: "Întârzierea procesării se utilizează pentru:",
+                answers: [
+                    "Evitarea supraîncărcării punctelor de acces",
+                    "Procesarea paralelă a mesajelor",
+                    "Repetarea mesajelor",
+                    "Completarea unui mesaj agregat"
+                ],
+                correctIndex: 3
+            },
+
+            // Pagina 4 (Q14–Q18)
+            {
+                question: "Pentru integrarea aplicațiilor distribuite în Internet se recomandă utilizarea următoarei tehnologii suport:",
+                answers: [
+                    "Baze de date partajate",
+                    "Fișiere partajate",
+                    "Apelul de metode la distanță",
+                    "Schimbul de mesaje"
+                ],
+                correctIndex: 3
+            },
+            {
+                question: "Tehnologia JAXB utilizează următorul tip de punct de acces:",
+                answers: [
+                    "Consumator prin interogare periodică",
+                    "Consumator orientat pe evenimente",
+                    "Asociator de structură",
+                    "Consumator selectiv"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "Pentru eliminarea mesajelor duplicate se recomandă utilizarea unui procesator de tipul:",
+                answers: [
+                    "Agregator de mesaje",
+                    "Sortare de mesaje",
+                    "Filtru de mesaje",
+                    "Consumator idempotent"
+                ],
+                correctIndex: 3
+            },
+            {
+                question: "Încetinirea procesării se utilizează pentru:",
+                answers: [
+                    "Resincronizarea fluxurilor de mesaje",
+                    "Evitarea supraîncărcării punctelor de acces",
+                    "Completarea unui mesaj agregat",
+                    "Optimizarea încărcării"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "Cozile de mesaje distribuite utilizează:",
+                answers: [
+                    "Canale care garantează livrarea",
+                    "Canale de tip punct terminal",
+                    "Canale de tip punct-la-punct",
+                    "Canale de tip subscriere și notificare"
+                ],
+                correctIndex: 3
+            },
+
+            // Pagina 5 (Q19–Q23)
+            {
+                question: "Un dispecerizator de mesaj se utilizează în combinație cu un:",
+                answers: [
+                    "Consumator selectiv",
+                    "Consumator orientat pe evenimente",
+                    "Consumator concurent",
+                    "Consumator prin interogare periodică"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "Pentru introducerea în ruta de integrare a unei secvențe dinamice în funcție de mesajele de intrare se utilizează:",
+                answers: [
+                    "Filtrarea mesajelor",
+                    "Rutarea în funcție de conținut",
+                    "Lista destinatarilor",
+                    "Transferul controlului"
+                ],
+                correctIndex: 3
+            },
+            {
+                question: "Apelurile SOAP cu rutare WS-Addressing de tip anonymous utilizează:",
+                answers: [
+                    "Canale asincrone punct-la-multipunct bidirecționale",
+                    "Canale asincrone punct-multipunct unidirecționale",
+                    "Canale sincrone punct-la-punct unidirecționale",
+                    "Canale asincrone punct-la-punct bidirecțional"
+                ],
+                correctIndex: 3
+            },
+            {
+                question: "Invocarea dinamică a metodelor prin Reflection utilizează:",
+                answers: [
+                    "Poarta de mesaje",
+                    "Activatorul de serviciu",
+                    "Subscripția durabilă",
+                    "Magistrala de mesaj"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "Diviziunea mesajelor este utilizată de către procesatorul:",
+                answers: [
+                    "Recuperarea conținutului",
+                    "Împrăștiere-readunare",
+                    "Îmbogățirea conținutului",
+                    "Filtrarea conținutului"
+                ],
+                correctIndex: 0
+            },
+
+            // Pagina 6 (Q24–Q26)
+            {
+                question: "Pentru a implementa un consumator selectiv se poate utiliza:",
+                answers: [
+                    "Lista destinatarilor",
+                    "Filtru de mesaje",
+                    "Rutarea în funcție de conținut",
+                    "Distribuția multiplă"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "Cea mai mare transparență a localizării serviciilor este asigurată de arhitectura de integrare de tip:",
+                answers: [
+                    "Hub-and-Spoke cu adaptori complecși",
+                    "Punct-la-punct",
+                    "Hub-and-Spoke cu adaptori simpli",
+                    "Enterprise Service Bus"
+                ],
+                correctIndex: 3
+            },
+            {
+                question: "Întârzierea procesării se utilizează pentru:",
+                answers: [
+                    "Repetarea mesajelor",
+                    "Evitarea supraîncărcării punctelor de acces",
+                    "Procesarea paralelă a mesajelor",
+                    "Completarea unui mesaj agregat"
+                ],
+                correctIndex: 3
+            }
+        ];
+
+        // Întrebări cu răspuns deschis
+        const openEndedQuestions = [
+            {
+                question: "Cum se realizează compunerea mesajelor cu ajutorul procesatorului de agregare?",
+                answer: `Procesatorul de agregare permite combinarea mai multor mesaje într-unul singur, utilizând următoarele elemente:
+
+• expresia de corelație – determină ce mesaje vor fi agregate, mesajele cu aceeași cheie de corelație urmând să fie grupate într-o singură secvență de agregare; în acest caz, dacă dorim să agregăm toate mesajele de intrare, se va utiliza o cheie cu valoare constantă
+
+• condiția de evaluare a completitudinii – determină dacă o secvență de mesaje ce trebuiesc agregate este completă sau nu, prin precizarea dimensiunii sau printr-un predicat care este evaluat pentru fiecare mesaj încă negrupat
+
+• algoritmul de agregare – combină mesajele având aceeași cheie de corelație, care nu au fost deja grupate până la completarea secvenței, într-un singur mesaj agregat
+
+Compunerea mesajelor este considerată încheiată în funcție de:
+• completionTimeout – dacă nu se primesc noi exchange-uri ce trebuie să fie agregate într-un anume interval
+• completionInterval – după fiecare interval se va genera un exchange cu rezultatul obținut până atunci
+• completionSize – agregarea se încheie după procesarea acestui număr de exchange-uri
+• completionPredicate – după fiecare exchange procesat se evaluează predicatul care decide finalizarea
+• forceCompletionOnStop – încheie agregarea la închiderea contextului`
+            },
+            {
+                question: "Cum pot fi atașate informații de context de către procesator astfel încât să poată fi accesate de către alt procesator executat ulterior în cadrul rutei de integrare?",
+                answer: `Prin încetinirea procesării, respectiv cazul particular de întârziere asincronă non-blocantă, care creează un proces paralel pentru a prelua în continuare mesaje ce urmează să fie procesate după completarea cozii procesatorului curent.
+
+(Alternativ: prin conducte și filtre)`
+            },
+            {
+                question: "Ce fel de punct de acces implementează componenta server care tratează execuția unui serviciu apelat la distanță din client?",
+                answer: `Consumator`
+            },
+            {
+                question: "Ce fel de punct de acces implementează componenta client care permite consumarea într-o manieră transparentă a unui serviciu la distanță?",
+                answer: `Producător`
+            },
+            {
+                question: "Cum se realizează compunerea mesajelor cu ajutorul unei strategii de îmbogățire?",
+                answer: `Prin adăugarea unor informații din surse externe la mesajele procesate`
+            }
+        ];
+
+        // Subteste pe pagini (fără întrebările cu răspuns deschis)
+        const subtestSizes = [26];
+
+        const subtestStarts = subtestSizes.map((_, i, arr) =>
+            arr.slice(0, i).reduce((a, b) => a + b, 0)
+        );
+        const numSub = subtestSizes.length;
+
+        let currentSub = null, idxInSub = 0;
+        const scoreSub = Array(numSub).fill(0);
+        const attemptedSub = Array(numSub).fill(false);
+        let openEndedViewed = false;
+
+        const stepEl = document.getElementById('floating-step');
+        const selEl = document.getElementById('selection');
+        const quizEl = document.getElementById('quiz');
+        const navEl = document.getElementById('navigation');
+        const finishEl = document.getElementById('finish-container');
+        const openEndedEl = document.getElementById('open-ended-container');
+
+        function showSelection() {
+            // UI vizibilitate
+            selEl.style.display = ''; quizEl.style.display = 'none';
+            navEl.style.display = 'none'; finishEl.innerHTML = '';
+            openEndedEl.style.display = 'none';
+            stepEl.textContent = 'Selectează un subtest';
+
+            selEl.innerHTML = '';
+            subtestSizes.forEach((sz, i) => {
+                const card = document.createElement('div');
+                card.className = 'subtest-card';
+                const info = document.createElement('p');
+                info.innerHTML = `<strong>Subtestul ${i + 1}</strong> (${sz} întrebări)`;
+                card.appendChild(info);
+
+                if (attemptedSub[i]) {
+                    const st = document.createElement('p');
+                    st.textContent = `Punctaj: ${scoreSub[i]} / ${sz}`;
+                    card.appendChild(st);
+                    const btn = document.createElement('button');
+                    btn.className = 'btn btn-check';
+                    btn.textContent = 'Refă subtest';
+                    btn.onclick = () => startSubtest(i);
+                    card.appendChild(btn);
+                } else {
+                    const btn = document.createElement('button');
+                    btn.className = 'btn btn-check';
+                    btn.textContent = 'Începe subtest';
+                    btn.onclick = () => startSubtest(i);
+                    card.appendChild(btn);
+                }
+                selEl.appendChild(card);
+            });
+
+            // Card pentru răspuns deschis
+            const openCard = document.createElement('div');
+            openCard.className = 'subtest-card';
+            const openInfo = document.createElement('p');
+            openInfo.innerHTML = `<strong>📝 Răspuns Deschis</strong> (${openEndedQuestions.length} întrebări)`;
+            openCard.appendChild(openInfo);
+
+            if (openEndedViewed) {
+                const viewedText = document.createElement('p');
+                viewedText.textContent = '✓ Vizualizat';
+                viewedText.style.color = 'var(--clr-success)';
+                openCard.appendChild(viewedText);
+            }
+
+            const openBtn = document.createElement('button');
+            openBtn.className = 'btn btn-check';
+            openBtn.textContent = openEndedViewed ? 'Revizualizează' : 'Vezi întrebările';
+            openBtn.onclick = showOpenEndedQuestions;
+            openCard.appendChild(openBtn);
+            selEl.appendChild(openCard);
+
+            if (attemptedSub.every(v => v)) {
+                const btnAll = document.createElement('button');
+                btnAll.className = 'btn btn-finish';
+                btnAll.textContent = 'Finalizează quiz';
+                btnAll.onclick = renderFinalSummary;
+                selEl.appendChild(btnAll);
+            }
+        }
+
+        function showOpenEndedQuestions() {
+            selEl.style.display = 'none';
+            quizEl.style.display = 'none';
+            navEl.style.display = 'none';
+            finishEl.innerHTML = '';
+            openEndedEl.style.display = '';
+            openEndedEl.innerHTML = '';
+            openEndedViewed = true;
+
+            stepEl.textContent = 'Răspuns Deschis';
+
+            // Titlu secțiune
+            const header = document.createElement('h2');
+            header.textContent = '📝 Întrebări cu Răspuns Deschis';
+            header.style.textAlign = 'center';
+            header.style.marginBottom = '1.5rem';
+            header.style.color = 'var(--clr-accent)';
+            openEndedEl.appendChild(header);
+
+            // Afișează toate întrebările
+            openEndedQuestions.forEach((q, index) => {
+                const card = document.createElement('div');
+                card.className = 'open-question-card';
+
+                const title = document.createElement('div');
+                title.className = 'open-question-title';
+                title.textContent = `Întrebarea ${index + 1}`;
+                card.appendChild(title);
+
+                const questionText = document.createElement('div');
+                questionText.className = 'open-question-text';
+                questionText.textContent = q.question;
+                card.appendChild(questionText);
+
+                const answerBox = document.createElement('div');
+                answerBox.className = 'open-answer-box';
+
+                const answerLabel = document.createElement('span');
+                answerLabel.className = 'open-answer-label';
+                answerLabel.textContent = '✓ Răspuns:';
+                answerBox.appendChild(answerLabel);
+
+                const answerText = document.createElement('div');
+                answerText.className = 'open-answer-text';
+                answerText.textContent = q.answer;
+                answerBox.appendChild(answerText);
+
+                card.appendChild(answerBox);
+                openEndedEl.appendChild(card);
+            });
+
+            // Buton înapoi
+            const backBtn = document.createElement('button');
+            backBtn.className = 'back-to-menu-btn';
+            backBtn.textContent = '← Înapoi la meniu';
+            backBtn.onclick = showSelection;
+            openEndedEl.appendChild(backBtn);
+        }
+
+        function startSubtest(i) {
+            currentSub = i; idxInSub = 0; scoreSub[i] = 0;
+            selEl.style.display = 'none';
+            quizEl.style.display = '';
+            navEl.style.display = '';
+            renderQuestion();
+        }
+
+        function updateStep() {
+            const done = idxInSub + 1;
+            const size = subtestSizes[currentSub];
+            stepEl.textContent =
+                `Subtestul ${currentSub + 1}: Întrebări ${done} / ${size}`;
+        }
+
+        function renderQuestion() {
+            quizEl.innerHTML = ''; navEl.innerHTML = ''; finishEl.innerHTML = '';
+            updateStep();
+
+            const abs = subtestStarts[currentSub] + idxInSub;
+            const q = questions[abs];
+            const size = subtestSizes[currentSub];
+
+            // întrebare
+            const card = document.createElement('div');
+            card.className = 'question-container';
+
+            const title = document.createElement('div');
+            title.className = 'question-title';
+            title.textContent = `${abs + 1}. ${q.question}`;
+            card.appendChild(title);
+
+            // tabel răspunsuri
+            const table = document.createElement('table');
+            table.className = 'answers-table';
+            card.appendChild(table);
+
+            const corrects = Array.isArray(q.correctIndex)
+                ? q.correctIndex : [q.correctIndex];
+            let selected = [];
+
+            q.answers.forEach((ans, j) => {
+                const row = document.createElement('tr');
+                const cell = document.createElement('td');
+                cell.className = 'answer';
+                cell.textContent = String.fromCharCode(97 + j) + ') ' + ans;
+                cell.onclick = () => {
+                    if (corrects.length === 1) {
+                        if (card.dataset.answered) return;
+                        card.dataset.answered = 'true';
+                        const ok = corrects.includes(j);
+                        if (ok) { cell.classList.add('correct'); scoreSub[currentSub]++; }
+                        else {
+                            cell.classList.add('incorrect');
+                            table.rows[corrects[0]].cells[0].classList.add('correct');
+                        }
+                        nextBtn.disabled = false;
+                    } else {
+                        if (card.dataset.answered) return;
+                        cell.classList.toggle('selected');
+                        selected = Array.from(table.querySelectorAll('.selected'))
+                            .map(c => c.parentElement.rowIndex);
+                        checkBtn.disabled = selected.length === 0;
+                    }
+                };
+                row.appendChild(cell);
+                table.appendChild(row);
+            });
+
+            card.appendChild(table);
+
+            // butoane multi-choice
+            let checkBtn;
+            if (corrects.length > 1) {
+                checkBtn = document.createElement('button');
+                checkBtn.className = 'btn btn-check';
+                checkBtn.textContent = 'Verifică';
+                checkBtn.disabled = true;
+                checkBtn.onclick = () => {
+                    card.dataset.answered = 'true';
+                    selected.sort(); corrects.sort();
+                    if (selected.join() == corrects.join())
+                        scoreSub[currentSub]++;
+                    Array.from(table.rows).forEach((r, i) => {
+                        const c = r.cells[0];
+                        if (corrects.includes(i)) c.classList.add('correct');
+                        else if (selected.includes(i)) c.classList.add('incorrect');
+                    });
+                    checkBtn.disabled = true;
+                    nextBtn.disabled = false;
+                };
+                const resetBtn = document.createElement('button');
+                resetBtn.className = 'btn btn-reset';
+                resetBtn.textContent = 'Reset';
+                resetBtn.onclick = () => {
+                    delete card.dataset.answered;
+                    Array.from(table.rows).forEach(r => {
+                        r.cells[0].classList.remove('selected', 'correct', 'incorrect');
+                    });
+                    selected = [];
+                    checkBtn.disabled = true;
+                    nextBtn.disabled = true;
+                };
+                const ctrl = document.createElement('div');
+                ctrl.className = 'controls';
+                ctrl.appendChild(checkBtn);
+                ctrl.appendChild(resetBtn);
+                card.appendChild(ctrl);
+            }
+
+            quizEl.appendChild(card);
+
+            // buton next/finalizează subtest
+            const nextBtn = document.createElement('button');
+            nextBtn.className = 'btn btn-check';
+            nextBtn.textContent =
+                (idxInSub < size - 1) ? 'Următoarea'
+                    : 'Finalizează subtest';
+            nextBtn.disabled = true;
+            nextBtn.onclick = () => {
+                if (idxInSub < size - 1) {
+                    idxInSub++;
+                    renderQuestion();
+                } else {
+                    renderSubtestSummary();
+                }
+            };
+            navEl.appendChild(nextBtn);
+        }
+
+        function renderSubtestSummary() {
+            quizEl.innerHTML = ''; navEl.innerHTML = ''; finishEl.innerHTML = '';
+            attemptedSub[currentSub] = true;
+
+            const size = subtestSizes[currentSub];
+            const sc = scoreSub[currentSub];
+            const msg = document.createElement('div');
+            msg.className = 'question-container';
+            msg.innerHTML = `
+        <p><strong>Ai finalizat subtestul ${currentSub + 1}:</strong><br>
+        Punctaj: ${sc} / ${size}</p>
+      `;
+            quizEl.appendChild(msg);
+
+            const btn = document.createElement('button');
+            btn.className = 'btn btn-check';
+            btn.textContent = 'Finalizează subtest';
+            btn.onclick = showSelection;
+            navEl.appendChild(btn);
+
+            stepEl.textContent =
+                `Subtestul ${currentSub + 1} complet.`;
+        }
+
+        function renderFinalSummary() {
+            selEl.style.display = 'none';
+            quizEl.style.display = 'none';
+            navEl.style.display = 'none';
+            finishEl.innerHTML = '';
+            stepEl.textContent = 'Quiz finalizat!';
+
+            const ul = document.createElement('ul');
+            subtestSizes.forEach((sz, i) => {
+                const li = document.createElement('li');
+                li.textContent = `Subtestul ${i + 1}: ${scoreSub[i]} / ${sz}`;
+                ul.appendChild(li);
+            });
+            const total = scoreSub.reduce((a, b) => a + b, 0);
+            finishEl.appendChild(ul);
+            const p = document.createElement('p');
+            p.textContent = `Scor total: ${total} / ${questions.length}`;
+            finishEl.appendChild(p);
+        }
+
+        // start
+        showSelection();
+    </script>
+</body>
+
+</html>
